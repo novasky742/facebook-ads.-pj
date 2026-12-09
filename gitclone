@@ -1,0 +1,5 @@
+git clone https://github.com/novasky742/facebook-ads.-pj.git
+cd facebook-ads.-pj/code
+cp .env.example .env.local
+npm install
+npm run dev
