@@ -1,0 +1,4 @@
+cd facebook-ads.-pj/code
+code .
+npm install
+npm run dev
