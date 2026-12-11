@@ -1,2 +1,13 @@
-npm install
-npm run dev
+{
+  "name": "facebook-ads-project",
+  "private": true,
+  "workspaces": [
+    "code"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=facebook-pages-manager",
+    "build": "npm run build --workspace=facebook-pages-manager",
+    "start": "npm run start --workspace=facebook-pages-manager",
+    "lint": "npm run lint --workspace=facebook-pages-manager"
+  }
+}
