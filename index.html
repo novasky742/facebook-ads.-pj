@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PageDesk</title>
+<meta name="description" content="Manage comments, stats and posts for all your Facebook Pages from one dashboard.">
+<meta name="theme-color" content="#1d4ed8">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{
+  --bg:#f4f6fb; --card:#ffffff; --line:#e3e7f0; --text:#151a2d; --dim:#5f6782;
+  --blue:#1d4ed8; --blue2:#e8eefc; --green:#0f8a5f; --red:#c62839; --amber:#b26a00;
+  --radius:10px; --sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1220; --card:#171b2e; --line:#272d47; --text:#e8eaf4; --dim:#98a0bf;
+    --blue:#6d93ff; --blue2:#1c2650; --green:#3cc98f; --red:#ff6b7d; --amber:#ffb547;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--blue)}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 120px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.logo img{width:32px;height:32px;border-radius:8px}
+.who{font-size:13px;color:var(--dim);text-align:right}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none;position:sticky;top:0;background:var(--bg);z-index:5;padding-top:6px}
+nav::-webkit-scrollbar{display:none}
+nav button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;white-space:nowrap;color:var(--dim)}
+nav button.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+nav .badge{background:var(--red);color:#fff;border-radius:999px;font-size:11px;padding:1px 6px;margin-left:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:12px 0}
+.card h2{margin:0 0 4px;font-size:17px}
+.card h3{margin:16px 0 6px;font-size:14px}
+.muted{color:var(--dim);font-size:13px;line-height:1.55}
+label.f{display:block;font-size:13px;color:var(--dim);margin:12px 0 4px}
+input[type=text],input[type=password],input[type=url],input[type=number],input[type=datetime-local],select,textarea{
+  width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--blue)}
+textarea{resize:vertical;min-height:90px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 14px;font-weight:500}
+.btn:hover{border-color:var(--blue)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.red{color:var(--red);border-color:var(--red)}
+.btn.sm{padding:4px 10px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row.end{justify-content:flex-end}
+.check{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:10px}
+.hidden{display:none!important}
+
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin-top:10px}
+.pg{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg)}
+.pg img{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;background:var(--line)}
+.pg .n{font-weight:600;font-size:14px;line-height:1.25}
+.pg .s{font-size:12px;color:var(--dim)}
+.pg input{margin-left:auto;width:18px;height:18px}
+
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toolbar input[type=text]{flex:1;min-width:160px}
+.toolbar select{width:auto}
+.cmt{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;background:var(--card);display:grid;grid-template-columns:22px 1fr;gap:10px}
+.cmt.sel{border-color:var(--blue);background:var(--blue2)}
+.cmt.isHidden{opacity:.6}
+.cmt input[type=checkbox]{width:18px;height:18px;margin-top:2px}
+.cmt .meta{font-size:12px;color:var(--dim);display:flex;gap:6px;flex-wrap:wrap}
+.cmt .meta b{color:var(--text)}
+.cmt .txt{margin:4px 0 6px;white-space:pre-wrap;word-wrap:break-word;line-height:1.45}
+.cmt .post{font-size:12px;color:var(--dim);border-left:3px solid var(--line);padding-left:8px;margin:4px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmt .acts{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--line)}
+.tag.ok{color:var(--green);border-color:var(--green)}
+.tag.warn{color:var(--amber);border-color:var(--amber)}
+.replybox{display:flex;gap:6px;margin-top:6px}
+.replybox input{flex:1}
+
+.bulk{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:9;box-shadow:0 -4px 16px rgba(0,0,0,.08)}
+.bulk .in{max-width:980px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bulk input{flex:1;min-width:180px}
+
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:500;font-size:12px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto}
+
+.log{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;max-height:260px;overflow:auto;white-space:pre-wrap}
+.log .ok{color:var(--green)} .log .er{color:var(--red)}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;max-width:90vw}
+.toast.on{opacity:1}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+ol.steps{padding-left:20px;line-height:1.7;font-size:14px}
+ol.steps code,.muted code{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><img src="icons/icon-192.png" alt="">PageDesk</div>
+    <div class="who" id="who">Not connected</div>
+  </header>
+
+  <nav id="tabs">
+    <button data-tab="connect" class="on">Connect</button>
+    <button data-tab="comments">Comments <span class="badge hidden" id="cmtBadge"></span></button>
+    <button data-tab="publish">Publish</button>
+    <button data-tab="stats">Stats</button>
+    <button data-tab="help">Setup guide</button>
+  </nav>
+
+  <!-- CONNECT -->
+  <section id="t-connect">
+    <div class="card">
+      <h2>Connect your account</h2>
+      <p class="muted">Paste a Facebook <b>User access token</b> that has page permissions. New here? Open the <a href="#" data-go="help">Setup guide</a>; it takes about 5 minutes.</p>
+      <label class="f" for="token">User access token</label>
+      <input type="password" id="token" autocomplete="off" placeholder="EAAB...">
+      <label class="check"><input type="checkbox" id="remember"> Remember token on this device</label>
+      <div class="row" style="margin-top:12px">
+        <button class="btn pri" id="connectBtn">Connect &amp; load pages</button>
+        <button class="btn" id="fbLoginBtn" title="Needs your App ID in Advanced">Log in with Facebook</button>
+        <button class="btn red" id="logoutBtn">Disconnect</button>
+      </div>
+      <details style="margin-top:14px">
+        <summary class="muted" style="cursor:pointer">Advanced</summary>
+        <label class="f" for="appId">App ID (only for the "Log in with Facebook" button)</label>
+        <input type="text" id="appId" inputmode="numeric" placeholder="e.g. 1234567890">
+        <label class="f" for="apiVer">Graph API version</label>
+        <input type="text" id="apiVer" value="v26.0">
+        <div class="row end" style="margin-top:10px"><button class="btn" id="saveAdv">Save</button></div>
+      </details>
+    </div>
+
+    <div class="card" id="pagesCard">
+      <div class="row" style="justify-content:space-between">
+        <h2>Your pages</h2>
+        <div class="row"><button class="btn sm" id="selAll">Select all</button><button class="btn sm" id="selNone">None</button></div>
+      </div>
+      <p class="muted">Ticked pages are used in Comments, Publish and Stats.</p>
+      <div class="pages" id="pageList"><p class="muted">Connect to see your pages.</p></div>
+    </div>
+  </section>
+
+  <!-- COMMENTS -->
+  <section id="t-comments" class="hidden">
+    <div class="card">
+      <div class="toolbar">
+        <input type="text" id="search" placeholder="Filter comments by word or name...">
+        <select id="show">
+          <option value="all">All comments</option>
+          <option value="open">Not replied yet</option>
+          <option value="hidden">Hidden</option>
+        </select>
+        <select id="postsN" title="Recent posts per page">
+          <option value="5">5 posts/page</option>
+          <option value="10" selected>10 posts/page</option>
+          <option value="25">25 posts/page</option>
+        </select>
+        <button class="btn pri" id="loadCmts">Load comments</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <input type="text" id="kw" placeholder="Select comments containing: e.g. scam, fool, 0803" style="flex:1;min-width:200px">
+        <button class="btn sm" id="selKw">Select matching</button>
+        <button class="btn sm" id="selVisible">Select all shown</button>
+        <button class="btn sm" id="clearSel">Clear selection</button>
+      </div>
+      <p class="muted" id="cmtInfo" style="margin:10px 0 0">Tick your pages in Connect, then press Load comments.</p>
+    </div>
+    <div id="cmtList"></div>
+  </section>
+
+  <!-- PUBLISH -->
+  <section id="t-publish" class="hidden">
+    <div class="card">
+      <h2>Post to many pages</h2>
+      <p class="muted">Publishes the same post to every ticked page, one after another.</p>
+      <label class="f" for="pMsg">Message</label>
+      <textarea id="pMsg" placeholder="Write your post..."></textarea>
+      <label class="f" for="pLink">Link (optional)</label>
+      <input type="url" id="pLink" placeholder="https://...">
+      <label class="f" for="pImg">Photo (optional, replaces link)</label>
+      <input type="file" id="pImg" accept="image/*">
+      <label class="f" for="pGap">Minutes between pages (0 = all at once)</label>
+      <input type="number" id="pGap" min="0" max="1440" step="1" value="5" inputmode="numeric">
+      <label class="f" for="pWhen">First page goes out at (optional, at least 10 minutes from now)</label>
+      <input type="datetime-local" id="pWhen">
+      <p class="muted" style="margin:6px 0 0">With a gap, every page is scheduled on Facebook's side, so posts still go out on time even if you close this page or your phone goes off. If you leave the time empty, the first page goes out in 10 minutes (Facebook's minimum for scheduled posts).</p>
+      <p class="muted" id="pTargets" style="margin-top:10px"></p>
+      <div class="row end"><button class="btn pri" id="pubBtn">Publish</button></div>
+      <div class="log hidden" id="pubLog" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section id="t-stats" class="hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2>Page stats</h2>
+        <button class="btn" id="loadStats">Refresh</button>
+      </div>
+      <p class="muted">Followers, plus reactions, comments and shares on each page's last 10 posts.</p>
+      <div class="tablewrap"><table id="statsTbl"><thead><tr><th>Page</th><th class="num">Followers</th><th class="num">Posts</th><th class="num">Reactions</th><th class="num">Comments</th><th class="num">Shares</th><th class="num">Avg / post</th></tr></thead><tbody><tr><td colspan="7" class="muted">Press Refresh.</td></tr></tbody></table></div>
+      <h3>Top posts</h3>
+      <div class="tablewrap"><table id="topTbl"><thead><tr><th>Page</th><th>Post</th><th class="num">Engagement</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- HELP -->
+  <section id="t-help" class="hidden">
+    <div class="card">
+      <h2>Setup guide</h2>
+      <p class="muted">You need to be an admin (or have full control) of the pages. Everything uses Meta's official Graph API.</p>
+      <h3>1. Create a Meta app (once)</h3>
+      <ol class="steps">
+        <li>Go to <a href="https://developers.facebook.com/apps" target="_blank" rel="noopener">developers.facebook.com/apps</a> and log in.</li>
+        <li><b>Create app</b> → pick the use case for managing Pages / "Other" → type <b>Business</b> → give it a name.</li>
+        <li>You can leave the app in <b>Development mode</b>. Admins of the app can use it on their own pages without App Review.</li>
+      </ol>
+      <h3>2. Get a token</h3>
+      <ol class="steps">
+        <li>Open the <a href="https://developers.facebook.com/tools/explorer/" target="_blank" rel="noopener">Graph API Explorer</a> and choose your app at the top right.</li>
+        <li>Under <b>User or Page</b> choose <b>Get User Access Token</b> and add these permissions:<br>
+          <code>pages_show_list</code> <code>pages_read_engagement</code> <code>pages_read_user_content</code> <code>pages_manage_engagement</code> <code>pages_manage_posts</code></li>
+        <li>Press <b>Generate Access Token</b> and allow all your pages.</li>
+        <li>Make it last longer: open the <a href="https://developers.facebook.com/tools/debug/accesstoken/" target="_blank" rel="noopener">Access Token Debugger</a>, paste the token, press <b>Extend Access Token</b>. The new token lasts about 60 days.</li>
+        <li>Paste it in <b>Connect</b>. Done.</li>
+      </ol>
+      <h3>Optional: "Log in with Facebook" button</h3>
+      <ol class="steps">
+        <li>In your app, add the <b>Facebook Login</b> product.</li>
+        <li>Under Settings → Basic, add your site domain (e.g. <code>yourname.github.io</code>) to <b>App domains</b>, and your site URL under <b>Website</b>.</li>
+        <li>Paste the App ID in Connect → Advanced.</li>
+      </ol>
+      <h3>Safety</h3>
+      <p class="muted">Your token stays in this browser and is sent only to graph.facebook.com. Don't share your token: anyone with it can post as your pages. Use <b>Disconnect</b> on shared phones.</p>
+    </div>
+  </section>
+</div>
+
+<div class="bulk hidden" id="bulk"><div class="in">
+  <b id="bulkN">0 selected</b>
+  <input type="text" id="bulkReply" placeholder="Reply to all selected... ({name} = commenter's first name)">
+  <button class="btn sm pri" id="bReply">Reply</button>
+  <button class="btn sm" id="bLike">Like</button>
+  <button class="btn sm" id="bHide">Hide</button>
+  <button class="btn sm" id="bUnhide">Unhide</button>
+  <button class="btn sm red" id="bDel">Delete</button>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function toast(t, ms=2200){ const el=$("#toast"); el.textContent=t; el.classList.add("on"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("on"), ms); }
+
+/* ---------- storage ---------- */
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem("pd_"+k); return v===null?d:JSON.parse(v);}catch{return d;} },
+  set(k,v){ try{ localStorage.setItem("pd_"+k, JSON.stringify(v)); }catch{} },
+  del(k){ try{ localStorage.removeItem("pd_"+k); }catch{} }
+};
+let S = {
+  token: store.get("token",""),
+  appId: store.get("appId",""),
+  ver: store.get("ver","v26.0"),
+  selected: new Set(store.get("selected",[])),
+  replied: new Set(store.get("replied",[]))
+};
+let pages = [];       // {id,name,token,pic,followers}
+let comments = [];    // flattened
+let picked = new Set();
+
+/* ---------- Graph API ---------- */
+async function api(path, { method="GET", params={}, token=S.token, form=null } = {}){
+  const url = new URL(`https://graph.facebook.com/${S.ver}/${path.replace(/^\//,"")}`);
+  let opts = { method };
+  if (method === "GET" || method === "DELETE"){
+    Object.entries(params).forEach(([k,v]) => url.searchParams.set(k, v));
+    url.searchParams.set("access_token", token);
+  } else {
+    const body = form || new FormData();
+    Object.entries(params).forEach(([k,v]) => body.append(k, v));
+    body.append("access_token", token);
+    opts.body = body;
+  }
+  let res;
+  try { res = await fetch(url, opts); }
+  catch { throw new Error("Network error: can't reach Facebook. Check your connection."); }
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok || j.error){
+    const e = j.error || {};
+    let m = e.message || ("HTTP " + res.status);
+    if (e.code === 190) m = "Your token expired or is invalid. Get a new one (Setup guide) and reconnect.";
+    else if (e.code === 10 || e.code === 200) m += " (missing permission: check the 5 permissions in the Setup guide)";
+    else if (e.code === 4 || e.code === 17 || e.code === 32 || e.code === 613) m = "Facebook rate limit reached. Wait a few minutes and try again.";
+    throw new Error(m);
+  }
+  return j;
+}
+async function apiAll(path, params, token, max=500){
+  let out = [], j = await api(path, { params, token });
+  out.push(...(j.data||[]));
+  while (j.paging?.next && out.length < max){
+    const r = await fetch(j.paging.next); j = await r.json();
+    if (j.error) break;
+    out.push(...(j.data||[]));
+  }
+  return out;
+}
+const pageById = id => pages.find(p => p.id === id);
+const selPages = () => pages.filter(p => S.selected.has(p.id));
+
+/* ---------- tabs ---------- */
+function showTab(t){
+  $$("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+  $$("section[id^=t-]").forEach(s => s.classList.toggle("hidden", s.id !== "t-"+t));
+  $("#bulk").classList.toggle("hidden", !(t === "comments" && picked.size));
+  if (t === "publish") updateTargets();
+  window.scrollTo(0,0);
+}
+$$("#tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g){ e.preventDefault(); showTab(g.dataset.go); } });
+
+/* ---------- connect ---------- */
+$("#token").value = S.token; $("#remember").checked = !!store.get("token",""); $("#appId").value = S.appId; $("#apiVer").value = S.ver;
+$("#saveAdv").onclick = () => {
+  S.appId = $("#appId").value.trim(); S.ver = $("#apiVer").value.trim() || "v26.0";
+  store.set("appId", S.appId); store.set("ver", S.ver); toast("Saved");
+};
+$("#connectBtn").onclick = () => connect($("#token").value.trim());
+$("#logoutBtn").onclick = () => {
+  S.token = ""; store.del("token"); $("#token").value = ""; pages = []; comments = []; picked.clear();
+  renderPages(); renderComments(); $("#who").textContent = "Not connected"; toast("Disconnected");
+};
+async function connect(tok){
+  if (!tok) return toast("Paste a token first");
+  const b = $("#connectBtn"); b.disabled = true; b.innerHTML = '<span class="spin"></span> Connecting';
+  try {
+    S.token = tok;
+    const me = await api("me", { params:{ fields:"name" } });
+    const list = await apiAll("me/accounts", { fields:"id,name,access_token,picture{url},followers_count,fan_count", limit:100 }, tok);
+    pages = list.map(p => ({ id:p.id, name:p.name, token:p.access_token, pic:p.picture?.data?.url || "", followers: p.followers_count ?? p.fan_count ?? null }));
+    if ($("#remember").checked) store.set("token", tok); else store.del("token");
+    if (!S.selected.size || ![...S.selected].some(id => pageById(id))) S.selected = new Set(pages.map(p => p.id));
+    saveSel();
+    $("#who").textContent = `${me.name} · ${pages.length} page${pages.length===1?"":"s"}`;
+    renderPages();
+    toast(pages.length ? `Loaded ${pages.length} pages` : "No pages found. Did you allow your pages when creating the token?", 3500);
+  } catch(e){ toast(e.message, 5000); }
+  b.disabled = false; b.textContent = "Connect & load pages";
+}
+function saveSel(){ store.set("selected", [...S.selected]); }
+function renderPages(){
+  const el = $("#pageList");
+  if (!pages.length){ el.innerHTML = '<p class="muted">Connect to see your pages.</p>'; return; }
+  el.innerHTML = pages.map(p => `
+    <label class="pg"><img src="${esc(p.pic)}" alt="" loading="lazy">
+      <div><div class="n">${esc(p.name)}</div><div class="s">${p.followers!=null ? Number(p.followers).toLocaleString()+" followers" : ""}</div></div>
+      <input type="checkbox" data-pid="${esc(p.id)}" ${S.selected.has(p.id)?"checked":""}></label>`).join("");
+  el.querySelectorAll("input").forEach(c => c.onchange = () => { c.checked ? S.selected.add(c.dataset.pid) : S.selected.delete(c.dataset.pid); saveSel(); });
+}
+$("#selAll").onclick = () => { S.selected = new Set(pages.map(p=>p.id)); saveSel(); renderPages(); };
+$("#selNone").onclick = () => { S.selected.clear(); saveSel(); renderPages(); };
+
+/* Facebook Login (optional) */
+$("#fbLoginBtn").onclick = () => {
+  if (!S.appId) { toast("Add your App ID in Advanced first (see Setup guide)", 3500); return; }
+  const go = () => FB.login(r => {
+    if (r.authResponse?.accessToken){ $("#token").value = r.authResponse.accessToken; connect(r.authResponse.accessToken); }
+    else toast("Login cancelled");
+  }, { scope:"pages_show_list,pages_read_engagement,pages_read_user_content,pages_manage_engagement,pages_manage_posts" });
+  if (window.FB) return go();
+  window.fbAsyncInit = () => { FB.init({ appId:S.appId, version:S.ver, xfbml:false }); go(); };
+  const s = document.createElement("script"); s.src = "https://connect.facebook.net/en_US/sdk.js"; s.async = true;
+  s.onerror = () => toast("Couldn't load the Facebook login script.");
+  document.body.appendChild(s);
+};
+
+/* ---------- comments ---------- */
+async function loadComments(){
+  const targets = selPages();
+  if (!targets.length) return toast("Connect and tick at least one page");
+  const n = $("#postsN").value;
+  const btn = $("#loadCmts"); btn.disabled = true;
+  comments = []; picked.clear();
+  let errors = [];
+  for (let i=0; i<targets.length; i++){
+    const p = targets[i];
+    $("#cmtInfo").innerHTML = `<span class="spin"></span> Loading ${esc(p.name)} (${i+1}/${targets.length})...`;
+    try {
+      const j = await api(`${p.id}/posts`, { token:p.token, params:{
+        limit:n,
+        fields:"id,message,created_time,permalink_url,comments.summary(true).filter(stream).order(reverse_chronological).limit(50){id,message,from{id,name},created_time,is_hidden,like_count,comment_count,permalink_url,parent{id}}"
+      }});
+      for (const post of (j.data||[])){
+        for (const c of (post.comments?.data||[])){
+          if (c.from?.id === p.id) { if (c.parent?.id) S.replied.add(c.parent.id); continue; } // page's own replies
+          comments.push({ id:c.id, pageId:p.id, pageName:p.name, msg:c.message||"", from:c.from?.name||"Facebook user",
+            time:c.created_time, hidden:!!c.is_hidden, likes:c.like_count||0, replies:c.comment_count||0,
+            link:c.permalink_url||post.permalink_url, post:(post.message||"(post without text)").slice(0,120) });
+        }
+      }
+    } catch(e){ errors.push(`${p.name}: ${e.message}`); }
+  }
+  store.set("replied", [...S.replied].slice(-3000));
+  comments.sort((a,b) => b.time.localeCompare(a.time));
+  btn.disabled = false;
+  renderComments();
+  if (errors.length) toast(errors[0], 6000);
+}
+function visibleComments(){
+  const q = $("#search").value.trim().toLowerCase(), show = $("#show").value;
+  return comments.filter(c => {
+    if (show === "open" && (S.replied.has(c.id) || c.hidden)) return false;
+    if (show === "hidden" && !c.hidden) return false;
+    if (q && !(c.msg.toLowerCase().includes(q) || c.from.toLowerCase().includes(q) || c.pageName.toLowerCase().includes(q))) return false;
+    return true;
+  });
+}
+function ago(t){
+  const s = (Date.now() - new Date(t)) / 1000;
+  if (s < 3600) return Math.max(1,Math.round(s/60)) + "m ago";
+  if (s < 86400) return Math.round(s/3600) + "h ago";
+  return Math.round(s/86400) + "d ago";
+}
+function renderComments(){
+  const list = visibleComments();
+  const open = comments.filter(c => !S.replied.has(c.id) && !c.hidden).length;
+  const badge = $("#cmtBadge"); badge.textContent = open; badge.classList.toggle("hidden", !open);
+  $("#cmtInfo").textContent = comments.length
+    ? `${comments.length} comments from ${new Set(comments.map(c=>c.pageId)).size} pages · ${open} not replied · showing ${list.length}`
+    : "No comments loaded.";
+  $("#cmtList").innerHTML = list.map(c => `
+    <div class="cmt ${picked.has(c.id)?"sel":""} ${c.hidden?"isHidden":""}" data-id="${esc(c.id)}">
+      <input type="checkbox" class="pick" ${picked.has(c.id)?"checked":""} aria-label="Select">
+      <div>
+        <div class="meta"><b>${esc(c.from)}</b> on <span>${esc(c.pageName)}</span> · ${ago(c.time)}
+          ${S.replied.has(c.id)?'<span class="tag ok">replied</span>':""}${c.hidden?'<span class="tag warn">hidden</span>':""}
+          ${c.likes?`<span>♥ ${c.likes}</span>`:""}${c.replies?`<span>💬 ${c.replies}</span>`:""}</div>
+        <div class="txt">${esc(c.msg) || "<i class='muted'>(sticker or photo)</i>"}</div>
+        <div class="post">Post: ${esc(c.post)}</div>
+        <div class="acts">
+          <button class="btn sm" data-a="reply">Reply</button>
+          <button class="btn sm" data-a="like">Like</button>
+          <button class="btn sm" data-a="${c.hidden?"unhide":"hide"}">${c.hidden?"Unhide":"Hide"}</button>
+          <button class="btn sm red" data-a="delete">Delete</button>
+          <a class="btn sm" href="${esc(c.link)}" target="_blank" rel="noopener" style="text-decoration:none">Open</a>
+        </div>
+        <div class="replybox hidden"><input type="text" placeholder="Write a reply as ${esc(c.pageName)}..."><button class="btn sm pri" data-a="send">Send</button></div>
+      </div>
+    </div>`).join("");
+  updateBulk();
+}
+$("#cmtList").addEventListener("click", async e => {
+  const card = e.target.closest(".cmt"); if (!card) return;
+  const c = comments.find(x => x.id === card.dataset.id); if (!c) return;
+  if (e.target.classList.contains("pick")){
+    e.target.checked ? picked.add(c.id) : picked.delete(c.id);
+    card.classList.toggle("sel", e.target.checked); updateBulk(); return;
+  }
+  const a = e.target.closest("[data-a]")?.dataset.a; if (!a) return;
+  if (a === "reply"){ const rb = card.querySelector(".replybox"); rb.classList.toggle("hidden"); rb.querySelector("input").focus(); return; }
+  if (a === "send"){
+    const inp = card.querySelector(".replybox input"); const txt = inp.value.trim(); if (!txt) return;
+    await act(c, "reply", txt) && renderComments(); return;
+  }
+  if (a === "delete" && !confirm("Delete this comment permanently?")) return;
+  if (await act(c, a)) renderComments();
+});
+$("#cmtList").addEventListener("keydown", e => { if (e.key==="Enter" && e.target.closest(".replybox")) e.target.nextElementSibling.click(); });
+
+function personalize(txt, c){ return txt.replace(/\{name\}/g, (c.from.split(" ")[0] || "")); }
+async function act(c, a, txt){
+  const tok = pageById(c.pageId)?.token;
+  try {
+    if (a === "reply"){ await api(`${c.id}/comments`, { method:"POST", token:tok, params:{ message: personalize(txt, c) } }); S.replied.add(c.id); store.set("replied", [...S.replied].slice(-3000)); }
+    else if (a === "like"){ await api(`${c.id}/likes`, { method:"POST", token:tok }); c.likes++; }
+    else if (a === "hide" || a === "unhide"){ await api(c.id, { method:"POST", token:tok, params:{ is_hidden: a==="hide" } }); c.hidden = a==="hide"; }
+    else if (a === "delete"){ await api(c.id, { method:"DELETE", token:tok }); comments = comments.filter(x => x.id !== c.id); picked.delete(c.id); }
+    toast({reply:"Reply sent", like:"Liked", hide:"Hidden", unhide:"Unhidden", delete:"Deleted"}[a]);
+    return true;
+  } catch(err){ toast(`${c.pageName}: ${err.message}`, 5000); return false; }
+}
+function updateBulk(){
+  $("#bulkN").textContent = `${picked.size} selected`;
+  $("#bulk").classList.toggle("hidden", !picked.size || $("#t-comments").classList.contains("hidden"));
+}
+async function bulk(a){
+  const list = comments.filter(c => picked.has(c.id));
+  if (!list.length) return;
+  let txt = "";
+  if (a === "reply"){ txt = $("#bulkReply").value.trim(); if (!txt) return toast("Type the reply first"); }
+  if (a === "delete" && !confirm(`Delete ${list.length} comments permanently?`)) return;
+  $$("#bulk button").forEach(b => b.disabled = true);
+  let ok = 0;
+  for (let i=0; i<list.length; i++){
+    $("#bulkN").innerHTML = `<span class="spin"></span> ${i+1}/${list.length}`;
+    if (await act(list[i], a, txt)) ok++;
+    await sleep(a === "reply" ? 1200 : 400); // gentle pace avoids spam flags & rate limits
+  }
+  $$("#bulk button").forEach(b => b.disabled = false);
+  if (a === "reply") $("#bulkReply").value = "";
+  picked.clear(); renderComments();
+  toast(`Done: ${ok}/${list.length} succeeded`, 3500);
+}
+$("#bReply").onclick = () => bulk("reply");
+$("#bLike").onclick = () => bulk("like");
+$("#bHide").onclick = () => bulk("hide");
+$("#bUnhide").onclick = () => bulk("unhide");
+$("#bDel").onclick = () => bulk("delete");
+$("#loadCmts").onclick = loadComments;
+$("#search").oninput = renderComments; $("#show").onchange = renderComments;
+$("#selVisible").onclick = () => { visibleComments().forEach(c => picked.add(c.id)); renderComments(); };
+$("#clearSel").onclick = () => { picked.clear(); renderComments(); };
+$("#selKw").onclick = () => {
+  const words = $("#kw").value.split(",").map(w => w.trim().toLowerCase()).filter(Boolean);
+  if (!words.length) return toast("Type one or more words, separated by commas");
+  let n = 0;
+  comments.forEach(c => { if (words.some(w => c.msg.toLowerCase().includes(w))){ picked.add(c.id); n++; } });
+  renderComments(); toast(`${n} comments selected`);
+};
+
+/* ---------- publish ---------- */
+function updateTargets(){
+  const t = selPages();
+  $("#pTargets").textContent = t.length ? `Will post to ${t.length} page${t.length===1?"":"s"}: ${t.map(p=>p.name).join(", ")}` : "No pages ticked. Tick pages in Connect.";
+}
+$("#pubBtn").onclick = async () => {
+  const t = selPages(), msg = $("#pMsg").value.trim(), link = $("#pLink").value.trim(), file = $("#pImg").files[0], when = $("#pWhen").value;
+  if (!t.length) return toast("Tick at least one page in Connect");
+  if (!msg && !link && !file) return toast("Write a message or add a link/photo");
+  const gap = Math.max(0, parseInt($("#pGap").value) || 0);
+  let ts = null;
+  if (when){
+    ts = Math.floor(new Date(when).getTime()/1000);
+    if (ts - Date.now()/1000 < 600) return toast("Schedule time must be at least 10 minutes from now");
+  } else if (gap > 0 && t.length > 1){
+    ts = Math.floor(Date.now()/1000) + 660; // 11 min: safely past Facebook's 10-minute minimum
+  }
+  const timeOf = i => ts ? ts + i * gap * 60 : null;
+  const fmtT = s => new Date(s*1000).toLocaleString([], { weekday:"short", hour:"2-digit", minute:"2-digit" });
+  const plan = ts ? t.map((p,i) => `${fmtT(timeOf(i))}  ${p.name}`).join("\n") : "";
+  if (!confirm(ts ? `Schedule on ${t.length} page(s):\n\n${plan}` : `Publish this post on ${t.length} page(s) now?`)) return;
+  const log = $("#pubLog"); log.classList.remove("hidden"); log.innerHTML = "";
+  const line = (cls, s) => { log.innerHTML += `<div class="${cls}">${esc(s)}</div>`; log.scrollTop = log.scrollHeight; };
+  $("#pubBtn").disabled = true;
+  for (const [i, p] of t.entries()){
+    try {
+      let r;
+      const at = timeOf(i);
+      const sched = at ? { published:"false", scheduled_publish_time:String(at) } : {};
+      if (file){
+        const fd = new FormData(); fd.append("source", file, file.name);
+        r = await api(`${p.id}/photos`, { method:"POST", token:p.token, form:fd, params:{ ...(msg?{caption:msg}:{}), ...sched } });
+      } else {
+        r = await api(`${p.id}/feed`, { method:"POST", token:p.token, params:{ ...(msg?{message:msg}:{}), ...(link?{link}:{}), ...sched } });
+      }
+      line("ok", `✓ ${p.name}: ${at ? "scheduled for " + fmtT(at) : "posted"} (${r.post_id || r.id})`);
+    } catch(e){ line("er", `✗ ${p.name}: ${e.message}`); }
+    await sleep(1500);
+  }
+  $("#pubBtn").disabled = false; line("", "Finished.");
+};
+
+/* ---------- stats ---------- */
+$("#loadStats").onclick = async () => {
+  const t = selPages(); if (!t.length) return toast("Connect and tick at least one page");
+  const body = $("#statsTbl tbody"); body.innerHTML = `<tr><td colspan="7"><span class="spin"></span> Loading...</td></tr>`;
+  const rows = [], top = [];
+  for (const p of t){
+    try {
+      const j = await api(`${p.id}/posts`, { token:p.token, params:{ limit:10, fields:"message,permalink_url,shares,reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0)" } });
+      let r=0,c=0,s=0; const posts = j.data||[];
+      posts.forEach(x => {
+        const rr = x.reactions?.summary?.total_count||0, cc = x.comments?.summary?.total_count||0, ss = x.shares?.count||0;
+        r+=rr; c+=cc; s+=ss;
+        top.push({ page:p.name, msg:(x.message||"(no text)").slice(0,70), link:x.permalink_url, eng:rr+cc+ss });
+      });
+      rows.push({ name:p.name, f:p.followers, n:posts.length, r, c, s });
+    } catch(e){ rows.push({ name:p.name, err:e.message }); }
+  }
+  const fmt = n => n==null ? "–" : Number(n).toLocaleString();
+  body.innerHTML = rows.map(x => x.err
+    ? `<tr><td>${esc(x.name)}</td><td colspan="6" style="color:var(--red)">${esc(x.err)}</td></tr>`
+    : `<tr><td>${esc(x.name)}</td><td class="num">${fmt(x.f)}</td><td class="num">${x.n}</td><td class="num">${fmt(x.r)}</td><td class="num">${fmt(x.c)}</td><td class="num">${fmt(x.s)}</td><td class="num">${x.n?fmt(Math.round((x.r+x.c+x.s)/x.n)):"–"}</td></tr>`).join("");
+  top.sort((a,b) => b.eng - a.eng);
+  $("#topTbl tbody").innerHTML = top.slice(0,10).map(x => `<tr><td>${esc(x.page)}</td><td><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.msg)}</a></td><td class="num">${fmt(x.eng)}</td></tr>`).join("") || `<tr><td colspan="3" class="muted">No posts.</td></tr>`;
+};
+
+/* ---------- boot ---------- */
+if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(()=>{}));
+if (S.token) connect(S.token);
+</script>
+</body>
+  </html>
